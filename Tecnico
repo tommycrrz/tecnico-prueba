@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taller de celulares · Seguimiento de reparaciones</title>
+<style>
+:root{
+  --bg:#f3f5f4; --surface:#fff; --ink:#14201d; --muted:#5b6b66; --line:#d9e0dd;
+  --brand:#0f6b5c; --brand-ink:#fff; --accent:#f2a900;
+  --ok:#0f6b5c; --ok-bg:#dff3ec; --warn:#8a5a00; --warn-bg:#fff0cc;
+  --info:#1c4f8f; --info-bg:#e0ecfb; --bad:#a3262a; --bad-bg:#fde3e3; --wait:#4d5a56; --wait-bg:#e8ecea;
+  --r:14px;
+}
+:root:not([data-theme="light"]){}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1513; --surface:#17211e; --ink:#e8f0ed; --muted:#9db0aa; --line:#2b3a36;
+    --brand:#38b89f; --brand-ink:#06201a; --accent:#f2b630;
+    --ok:#7fe0c6; --ok-bg:#12372f; --warn:#f4cd73; --warn-bg:#3b2f0d;
+    --info:#9cc4f5; --info-bg:#14304f; --bad:#ff9ea1; --bad-bg:#43191b; --wait:#b9c6c1; --wait-bg:#26332f;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 16px}
+.brand{font-size:1.25rem;font-weight:800;letter-spacing:-.01em}
+.brand small{display:block;font-weight:500;color:var(--muted);font-size:.85rem;letter-spacing:0}
+.tabs{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px}
+.tabs button{border:0;background:none;color:var(--muted);font:inherit;font-weight:700;padding:10px 16px;border-radius:999px;cursor:pointer;min-height:44px}
+.tabs button[aria-selected="true"]{background:var(--brand);color:var(--brand-ink)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:16px}
+h1{font-size:1.6rem;line-height:1.2;margin:0 0 6px;letter-spacing:-.02em}
+h2{font-size:1.2rem;margin:0 0 12px}
+p.lead{color:var(--muted);margin:0 0 16px}
+label{display:block;font-weight:700;margin:14px 0 6px}
+label .opt{font-weight:400;color:var(--muted)}
+input,textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:14px;min-height:52px}
+textarea{min-height:96px;resize:vertical}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-color:var(--brand)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:800;border:0;border-radius:12px;padding:14px 20px;min-height:54px;cursor:pointer;background:var(--brand);color:var(--brand-ink);text-decoration:none}
+.btn.block{width:100%;margin-top:18px}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.bad{background:var(--bad-bg);color:var(--bad)}
+.btn.wa{background:#1f9d55;color:#fff}
+.btn.sm{min-height:46px;padding:10px 14px;font-size:.95rem}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 150px}
+.search{display:flex;gap:10px}
+.search input{flex:1;text-transform:uppercase;font-weight:700;letter-spacing:.04em}
+.search .btn{margin:0}
+.badge{display:inline-block;font-weight:800;font-size:.9rem;padding:5px 12px;border-radius:999px}
+.s-pend{background:var(--wait-bg);color:var(--wait)}
+.s-rev{background:var(--info-bg);color:var(--info)}
+.s-dem{background:var(--warn-bg);color:var(--warn)}
+.s-list{background:var(--ok-bg);color:var(--ok)}
+.s-rech{background:var(--bad-bg);color:var(--bad)}
+.result{border-left:6px solid var(--brand);}
+.big{font-size:1.5rem;font-weight:800;margin:8px 0}
+.note{background:var(--bg);border-radius:10px;padding:12px;margin-top:10px}
+.code{font:800 1.9rem/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.04em}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+.item{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;background:var(--surface)}
+.item .head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.item .model{font-weight:800;font-size:1.1rem}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.seg button{font:inherit;font-weight:700;font-size:.9rem;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;min-height:50px;padding:6px;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--brand);background:var(--brand);color:var(--brand-ink)}
+.sub{display:flex;gap:8px;margin-bottom:14px}
+.sub button{flex:1;font:inherit;font-weight:700;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);min-height:48px;cursor:pointer}
+.sub button[aria-selected="true"]{border-color:var(--brand);color:var(--brand)}
+.count{background:var(--accent);color:#1b1500;border-radius:999px;padding:1px 9px;font-size:.85rem;margin-left:6px}
+.empty{text-align:center;color:var(--muted);padding:28px 8px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;z-index:9;max-width:90%}
+.tag{font-size:.8rem;background:var(--accent);color:#1b1500;padding:2px 8px;border-radius:6px;font-weight:800}
+.foot{text-align:center;color:var(--muted);font-size:.85rem;margin:20px 0 40px}
+.foot button{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;cursor:pointer;padding:8px}
+.badge.xl{font-size:1.1rem;padding:8px 16px}.s-ent{background:var(--ok-bg);color:var(--ok)}.status-msg{font-size:1.2rem;font-weight:700;margin:12px 0 4px}
+@media (prefers-reduced-motion:no-preference){.card.pop{animation:pop .25s ease-out}@keyframes pop{from{transform:scale(.97);opacity:.4}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><span id="shopName">Taller</span><small>Reparación de celulares</small></div>
+  </header>
+
+  <!-- ============ VISTA CLIENTE ============ -->
+  <main id="viewClient">
+    <button class="btn alt block hidden" id="btnShowForm" style="margin:0 0 16px">Nueva solicitud</button>
+    <section class="card" id="formCard">
+      <h1>Pedí tu reparación</h1>
+      <p class="lead">Completá los datos y el técnico revisa tu equipo en el día.</p>
+      <form id="reqForm" novalidate>
+        <label for="fName">Nombre</label>
+        <input id="fName" autocomplete="name" required>
+        <label for="fModel">Modelo del celular</label>
+        <input id="fModel" placeholder="Ej: Samsung A32" required>
+        <label for="fIssue">Causa / Falla</label>
+        <textarea id="fIssue" placeholder="Ej: Se cayó y la pantalla no responde" required></textarea>
+        <label for="fPhone">Teléfono <span class="opt">(opcional, con código de área)</span></label>
+        <input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ej: 385 555 1234">
+        <p id="formErr" class="hidden" style="color:var(--bad);font-weight:700;margin:12px 0 0"></p>
+        <button class="btn block" type="submit">Enviar solicitud</button>
+      </form>
+    </section>
+
+    <section class="card result pop hidden" id="confirmCard" aria-live="polite">
+      <span class="badge s-pend">Pendiente de revisión</span>
+      <div class="big">¡Solicitud enviada!</div>
+      <p>El técnico la va a revisar y, si la acepta, vas a tener tu código de seguimiento <b>TR-xxx</b>. Guardá esta referencia para consultar:</p>
+      <div class="code" id="confirmRef"></div>
+      <div class="row" style="margin-top:16px">
+        <button class="btn alt" id="btnTrackNow">Ver estado</button>
+        <button class="btn alt" id="btnNewReq">Cargar otra</button>
+      </div>
+    </section>
+
+    <section class="card" id="trackCard">
+      <h2>Seguí tu equipo</h2>
+      <form class="search" id="trackForm">
+        <input id="tCode" placeholder="TR-101" aria-label="Código de seguimiento" autocapitalize="characters" autocomplete="off">
+        <button class="btn" type="submit">Buscar</button>
+      </form>
+      <div id="trackOut" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <!-- ============ VISTA TÉCNICO ============ -->
+  <main id="viewTech" class="hidden">
+    <section class="card" id="lockCard">
+      <h1>Acceso técnico</h1>
+      <p class="lead">Ingresá la clave del taller.</p>
+      <form id="pinForm">
+        <label for="pin">Clave</label>
+        <input id="pin" type="password" inputmode="numeric" autocomplete="current-password">
+        <p id="pinErr" class="hidden" style="color:var(--bad);font-weight:700;margin:12px 0 0">Clave incorrecta.</p>
+        <button class="btn block" type="submit">Entrar</button>
+      </form>
+    </section>
+
+    <section id="panel" class="hidden">
+      <div class="sub" role="tablist">
+        <button role="tab" id="subPend" aria-selected="true">Pendientes<span class="count" id="cPend">0</span></button>
+        <button role="tab" id="subAct" aria-selected="false">Activas<span class="count" id="cAct">0</span></button>
+      </div>
+      <div id="listPend"></div>
+      <div id="listAct" class="hidden"><input id="q" type="search" placeholder="Buscar por código, nombre o modelo" aria-label="Buscar en activas" style="margin-bottom:14px"><div id="actItems"></div></div>
+      <div class="foot"><button id="btnLock">Cerrar sesión</button> <button id="btnReload">Actualizar</button></div>
+    </section>
+  </main>
+
+  <div class="foot" id="modeFoot"></div>
+</div>
+
+<script>
+/* =====================================================================
+   CONFIGURACIÓN  (editá solo esta sección)
+   ===================================================================== */
+const CONFIG = {
+  SHOP_NAME: "Taller TecnoRepar",   // Nombre que se ve arriba y en los mensajes
+  TECH_PIN: "1234",                 // Clave del técnico (CAMBIARLA). Ojo: protege la pantalla, no los datos.
+  WHATSAPP_COUNTRY: "54",           // Prefijo de país para armar enlaces wa.me (54 = Argentina)
+  PUBLIC_URL: "",                   // Dejalo vacío para usar la URL actual; o poné la URL final publicada
+
+  /* Backend: "local" (demo en este navegador) | "supabase" | "firestore" */
+  BACKEND: "local",
+
+  SUPABASE: { URL: "", ANON_KEY: "", TABLE: "ordenes" },
+  /* SQL sugerido para Supabase:
+     create table ordenes (id text primary key, ref text, code text, name text, model text,
+       issue text, phone text, status text, note text, budget text, created bigint);
+     + activar RLS y crear políticas (insert/select público acotado, update solo técnico autenticado). */
+
+  FIRESTORE: { PROJECT_ID: "", API_KEY: "", COLLECTION: "ordenes" }  // usa la API REST de Firestore
+};
+
+/* =====================================================================
+   CAPA DE DATOS  (misma interfaz para todos los backends)
+   list() · find(texto) · create(obj) · update(id, cambios)
+   ===================================================================== */
+const ST = { PEND:"Pendiente de revisión", REV:"En revisión", DEM:"En demora", LIST:"Listo para retirar", RECH:"Rechazada / No tomada", ENT:"Entregado" };
+const ACTIVE = [ST.REV, ST.DEM, ST.LIST];
+
+const LocalDB = {
+  KEY: "taller_ordenes_v1",
+  _read(){ try{ const r = localStorage.getItem(this.KEY); if(r) return JSON.parse(r); }catch(e){} return null; },
+  _write(a){ try{ localStorage.setItem(this.KEY, JSON.stringify(a)); }catch(e){ this._mem = a; } },
+  _all(){
+    let a = this._read() || this._mem;
+    if(!a){ a = seedDemo(); this._write(a); }
+    return a;
+  },
+  async list(){ return this._all().slice().sort((x,y)=>y.created-x.created); },
+  async find(q){ return this._all().find(o => o.code===q || o.ref===q) || null; },
+  async create(o){ const a=this._all(); a.push(o); this._write(a); return o; },
+  async update(id, ch){ const a=this._all(); const o=a.find(x=>x.id===id); if(o) Object.assign(o,ch); this._write(a); return o; },
+  reset(){ try{ localStorage.removeItem(this.KEY); }catch(e){} this._mem=null; }
+};
+
+const SupabaseDB = {
+  _h(){ return { apikey:CONFIG.SUPABASE.ANON_KEY, Authorization:"Bearer "+CONFIG.SUPABASE.ANON_KEY, "Content-Type":"application/json" }; },
+  _u(q=""){ return `${CONFIG.SUPABASE.URL}/rest/v1/${CONFIG.SUPABASE.TABLE}${q}`; },
+  async list(){ const r = await fetch(this._u("?select=*&order=created.desc"), {headers:this._h()}); if(!r.ok) throw new Error("Supabase "+r.status); return r.json(); },
+  async find(q){ const r = await fetch(this._u(`?select=*&or=(code.eq.${encodeURIComponent(q)},ref.eq.${encodeURIComponent(q)})&limit=1`), {headers:this._h()}); if(!r.ok) throw new Error("Supabase "+r.status); return (await r.json())[0]||null; },
+  async create(o){ const r = await fetch(this._u(), {method:"POST", headers:{...this._h(), Prefer:"return=representation"}, body:JSON.stringify(o)}); if(!r.ok) throw new Error("Supabase "+r.status); return (await r.json())[0]; },
+  async update(id, ch){ const r = await fetch(this._u("?id=eq."+encodeURIComponent(id)), {method:"PATCH", headers:{...this._h(), Prefer:"return=representation"}, body:JSON.stringify(ch)}); if(!r.ok) throw new Error("Supabase "+r.status); return (await r.json())[0]; }
+};
+
+const FirestoreDB = {   // Firestore vía REST. Requiere reglas que permitan estas operaciones.
+  _b(){ return `https://firestore.googleapis.com/v1/projects/${CONFIG.FIRESTORE.PROJECT_ID}/databases/(default)/documents/${CONFIG.FIRESTORE.COLLECTION}`; },
+  _k(){ return "key="+CONFIG.FIRESTORE.API_KEY; },
+  _enc(o){ const f={}; for(const k in o){ const v=o[k]; f[k]= typeof v==="number" ? {integerValue:String(v)} : {stringValue: v==null?"":String(v)}; } return {fields:f}; },
+  _dec(d){ const o={}; for(const k in d.fields){ const v=d.fields[k]; o[k]= v.integerValue!==undefined ? Number(v.integerValue) : v.stringValue; } return o; },
+  async list(){ const r=await fetch(`${this._b()}?pageSize=300&${this._k()}`); if(!r.ok) throw new Error("Firestore "+r.status); const j=await r.json(); return (j.documents||[]).map(d=>this._dec(d)).sort((a,b)=>b.created-a.created); },
+  async find(q){ return (await this.list()).find(o=>o.code===q||o.ref===q)||null; },   // Para producción: usar runQuery con filtro
+  async create(o){ const r=await fetch(`${this._b()}?documentId=${encodeURIComponent(o.id)}&${this._k()}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(this._enc(o))}); if(!r.ok) throw new Error("Firestore "+r.status); return o; },
+  async update(id, ch){ const mask=Object.keys(ch).map(k=>"updateMask.fieldPaths="+k).join("&"); const r=await fetch(`${this._b()}/${encodeURIComponent(id)}?${mask}&${this._k()}`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(this._enc(ch))}); if(!r.ok) throw new Error("Firestore "+r.status); return ch; }
+};
+
+const DB = CONFIG.BACKEND==="supabase" ? SupabaseDB : CONFIG.BACKEND==="firestore" ? FirestoreDB : LocalDB;
+
+function seedDemo(){
+  const t = Date.now();
+  return [
+    {id:"d1", ref:"SOL-1001", code:"TR-101", name:"Lucía Gómez", model:"Samsung A32", issue:"Pantalla rota", phone:"3855551234", status:ST.REV, note:"Esperando módulo", created:t-86400000*2},
+    {id:"d2", ref:"SOL-1002", code:"TR-102", name:"Marcos Díaz", model:"Motorola G60", issue:"No carga", phone:"", status:ST.LIST, note:"Listo para retirar", budget:"Saldo $35.000", created:t-86400000},
+    {id:"d3", ref:"SOL-1003", code:"", name:"Ana Ruiz", model:"iPhone 11", issue:"Batería se descarga rápido", phone:"3855559876", status:ST.PEND, note:"", created:t-3600000}
+  ];
+}
+
+/* =====================================================================
+   UTILIDADES
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const badgeClass = s => ({[ST.PEND]:"s-pend",[ST.REV]:"s-rev",[ST.DEM]:"s-dem",[ST.LIST]:"s-list",[ST.RECH]:"s-rech",[ST.ENT]:"s-ent"}[s]||"s-pend");
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function toast(msg){ const t=document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2400); }
+function trackUrl(code){ const base = CONFIG.PUBLIC_URL || (location.origin!=="null" ? location.origin+location.pathname : location.href.split("?")[0]); return base+"?c="+encodeURIComponent(code); }
+function waLink(o, text){
+  let n = (o.phone||"").replace(/\D/g,"");
+  if(n){ n = n.replace(/^0+/,""); if(!n.startsWith(CONFIG.WHATSAPP_COUNTRY)) n = CONFIG.WHATSAPP_COUNTRY + n; }
+  return "https://wa.me/"+n+"?text="+encodeURIComponent(text);
+}
+async function copy(text){
+  try{ await navigator.clipboard.writeText(text); toast("Copiado"); }
+  catch(e){ const ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy"); toast("Copiado");}catch(_){ prompt("Copiá el texto:", text);} ta.remove(); }
+}
+function nextCode(all){
+  const nums = all.map(o=>parseInt((o.code||"").replace(/\D/g,""),10)).filter(n=>!isNaN(n));
+  return "TR-"+(nums.length ? Math.max(...nums)+1 : 101);
+}
+function nextRef(){ return "SOL-"+(1000+Math.floor(Math.random()*9000)); }
+function msgAccepted(o){ return `Hola ${o.name}, soy de ${CONFIG.SHOP_NAME}. Recibimos tu ${o.model}. Tu código de seguimiento es ${o.code}. Podés ver el estado acá: ${trackUrl(o.code)}`; }
+function msgUpdate(o){ return `Hola ${o.name}, novedades de tu ${o.model} (${o.code}): ${o.status}.${o.note?" "+o.note+".":""}${o.budget?" Presupuesto/saldo: "+o.budget+".":""} Seguimiento: ${trackUrl(o.code)}`; }
+
+/* =====================================================================
+   VISTA CLIENTE
+   ===================================================================== */
+let lastRef = "";
+$("reqForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const v = id => $(id).value.trim();
+  const err = $("formErr");
+  if(!v("fName") || !v("fModel") || !v("fIssue")){ err.textContent="Completá nombre, modelo y falla para continuar."; err.classList.remove("hidden"); return; }
+  err.classList.add("hidden");
+  const o = { id:uid(), ref:nextRef(), code:"", name:v("fName"), model:v("fModel"), issue:v("fIssue"), phone:v("fPhone"), status:ST.PEND, note:"", budget:"", created:Date.now() };
+  try{ await DB.create(o); }catch(ex){ err.textContent="No se pudo enviar. Revisá tu conexión e intentá de nuevo."; err.classList.remove("hidden"); return; }
+  lastRef = o.ref; $("confirmRef").textContent = o.ref;
+  $("formCard").classList.add("hidden"); $("confirmCard").classList.remove("hidden");
+  e.target.reset(); window.scrollTo({top:0,behavior:"smooth"});
+});
+$("btnNewReq").onclick = ()=>{ $("btnShowForm").classList.add("hidden"); $("confirmCard").classList.add("hidden"); $("formCard").classList.remove("hidden"); };
+$("btnTrackNow").onclick = ()=>{ $("tCode").value=lastRef; $("trackForm").requestSubmit(); $("trackForm").scrollIntoView({behavior:"smooth"}); };
+
+$("trackForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const q = $("tCode").value.trim().toUpperCase().replace(/\s+/g,"");
+  const out = $("trackOut");
+  if(!q){ out.innerHTML = `<p class="muted">Ingresá tu código, por ejemplo TR-101.</p>`; return; }
+  out.innerHTML = `<p class="muted">Buscando…</p>`;
+  let o; try{ o = await DB.find(q); }catch(ex){ out.innerHTML = `<p style="color:var(--bad);font-weight:700">No pudimos consultar ahora. Probá de nuevo en un momento.</p>`; return; }
+  if(!o){ out.innerHTML = `<p style="color:var(--bad);font-weight:700">No encontramos ese código. Revisalo e intentá de nuevo.</p>`; return; }
+  const MSG = {[ST.PEND]:"Tu solicitud está pendiente de revisión por el técnico.",[ST.REV]:"Estamos revisando tu equipo.",[ST.DEM]:"Tu reparación tiene una demora.",[ST.LIST]:"¡Tu equipo está listo! Podés pasar a retirarlo.",[ST.RECH]:"El taller no pudo tomar esta reparación.",[ST.ENT]:"Este equipo ya fue entregado."};
+  out.innerHTML = `<div class="card result pop" style="margin:16px 0 0">
+    <span class="badge xl ${badgeClass(o.status)}">${esc(o.status)}</span>
+    <div class="status-msg">${esc(MSG[o.status]||"")}</div>
+    <div class="big">${esc(o.model)}</div>
+    <div class="muted">${o.code ? "Código "+esc(o.code) : "Referencia "+esc(o.ref)}${o.code && o.ref===q ? " (tu referencia "+esc(o.ref)+")" : ""}</div>
+    ${o.note ? `<div class="note"><b>Nota del técnico:</b> ${esc(o.note)}</div>` : ""}
+    ${o.budget ? `<div class="note"><b>Presupuesto / saldo:</b> ${esc(o.budget)}</div>` : ""}
+  </div>`;
+});
+
+/* =====================================================================
+   PANEL DEL TÉCNICO
+   ===================================================================== */
+let unlocked = false, cache = [];
+
+$("pinForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  if($("pin").value === CONFIG.TECH_PIN){ unlocked = true; $("pin").value=""; $("pinErr").classList.add("hidden"); $("lockCard").classList.add("hidden"); $("panel").classList.remove("hidden"); loadTech(); }
+  else $("pinErr").classList.remove("hidden");
+});
+$("btnLock").onclick = ()=>{ unlocked=false; $("panel").classList.add("hidden"); $("lockCard").classList.remove("hidden"); };
+$("btnReload").onclick = ()=>loadTech();
+function setSub(pend){
+  $("subPend").setAttribute("aria-selected", String(pend)); $("subAct").setAttribute("aria-selected", String(!pend));
+  $("listPend").classList.toggle("hidden", !pend); $("listAct").classList.toggle("hidden", pend);
+}
+$("subPend").onclick = ()=>setSub(true); $("subAct").onclick = ()=>setSub(false);
+
+async function loadTech(){
+  try{ cache = await DB.list(); }catch(ex){ toast("Error al cargar datos"); return; }
+  const pend = cache.filter(o=>o.status===ST.PEND).sort((a,b)=>a.created-b.created);
+  const act = cache.filter(o=>ACTIVE.includes(o.status));
+  $("cPend").textContent = pend.length; $("cAct").textContent = act.length;
+
+  $("listPend").innerHTML = pend.length ? pend.map(o=>`
+    <article class="item">
+      <div class="head"><div><div class="model">${esc(o.model)}</div><div>${esc(o.name)}${o.phone?" · "+esc(o.phone):""}</div></div><span class="tag">${esc(o.ref)}</span></div>
+      <p style="margin:10px 0 0"><b>Falla:</b> ${esc(o.issue)}</p>
+      <div class="row" style="margin-top:14px">
+        <button class="btn" data-act="accept" data-id="${esc(o.id)}">Aceptar</button>
+        <button class="btn bad" data-act="reject" data-id="${esc(o.id)}">Rechazar</button>
+      </div>
+    </article>`).join("") : `<div class="empty">No hay solicitudes pendientes.</div>`;
+
+  renderAct();
+}
+
+function renderAct(){
+  const q = ($("q").value||"").trim().toLowerCase();
+  const act = cache.filter(o=>ACTIVE.includes(o.status)).filter(o=>!q || [o.code,o.name,o.model].some(v=>String(v||"").toLowerCase().includes(q)));
+  $("actItems").innerHTML = act.length ? act.map(o=>`
+    <article class="item">
+      <div class="head"><div><div class="model">${esc(o.model)}</div><div>${esc(o.name)}${o.phone?" · "+esc(o.phone):""}</div></div><span class="code" style="font-size:1.3rem">${esc(o.code)}</span></div>
+      <p style="margin:8px 0 0" class="muted">${esc(o.issue)}</p>
+      <div class="seg" role="group" aria-label="Estado">
+        ${ACTIVE.map(s=>`<button data-act="status" data-id="${esc(o.id)}" data-s="${esc(s)}" aria-pressed="${o.status===s}">${esc(s)}</button>`).join("")}
+      </div>
+      <label for="n-${esc(o.id)}" style="margin-top:4px">Observación</label>
+      <input id="n-${esc(o.id)}" maxlength="140" value="${esc(o.note)}" placeholder="Ej: Esperando módulo">
+      <label for="b-${esc(o.id)}">Presupuesto / Saldo <span class="opt">(opcional)</span></label>
+      <input id="b-${esc(o.id)}" maxlength="60" value="${esc(o.budget)}" placeholder="Ej: Saldo $35.000">
+      <div class="row" style="margin-top:12px">
+        <button class="btn alt sm" data-act="note" data-id="${esc(o.id)}">Guardar</button>
+        <button class="btn wa sm" data-act="wa" data-id="${esc(o.id)}">Avisar por WhatsApp</button>
+        <button class="btn alt sm" data-act="copyUpd" data-id="${esc(o.id)}">Copiar mensaje</button>
+        <button class="btn bad sm" data-act="deliver" data-id="${esc(o.id)}">Marcar entregado</button>
+      </div>
+    </article>`).join("") : `<div class="empty">${q ? "Sin resultados para esa búsqueda." : "No hay órdenes activas."}</div>`;
+}
+$("q").addEventListener("input", renderAct);
+
+document.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-act]"); if(!b) return;
+  const id = b.dataset.id, act = b.dataset.act;
+  const o = cache.find(x=>x.id===id); if(!o) return;
+  const fields = () => { const n=$("n-"+id), bd=$("b-"+id); return { note: n ? n.value.trim() : (o.note||""), budget: bd ? bd.value.trim() : (o.budget||"") }; };
+  try{
+    if(act==="accept"){
+      const all = await DB.list();
+      const code = nextCode(all);
+      const upd = await DB.update(id, {code, status:ST.REV});
+      Object.assign(o, {code, status:ST.REV});
+      await loadTech();
+      showAccepted(o);
+    } else if(act==="reject"){
+      if(!confirm("¿Rechazar esta solicitud?")) return;
+      await DB.update(id, {status:ST.RECH, note:"El taller no pudo tomar esta reparación."});
+      toast("Solicitud rechazada"); await loadTech();
+    } else if(act==="status"){
+      await DB.update(id, {status:b.dataset.s, ...fields()}); toast("Estado: "+b.dataset.s); await loadTech();
+    } else if(act==="note"){
+      await DB.update(id, fields()); toast("Guardado"); await loadTech();
+    } else if(act==="wa"){
+      Object.assign(o,fields()); await DB.update(id,fields()); window.open(waLink(o, msgUpdate(o)), "_blank");
+    } else if(act==="copyUpd"){
+      Object.assign(o,fields()); copy(msgUpdate(o));
+    } else if(act==="deliver"){
+      if(!confirm("¿Marcar como entregado y sacar de activas?")) return;
+      await DB.update(id, {status:ST.ENT, ...fields()}); toast("Marcada como entregada"); await loadTech();
+    } else if(act==="waAcc"){ window.open(waLink(o, msgAccepted(o)), "_blank"); }
+    else if(act==="copyAcc"){ copy(msgAccepted(o)); }
+    else if(act==="closeAcc"){ $("accBox")?.remove(); setSub(false); }
+  }catch(ex){ toast("Error: no se pudo guardar"); }
+});
+
+function showAccepted(o){
+  $("accBox")?.remove();
+  const d = document.createElement("section");
+  d.className = "card result pop"; d.id = "accBox";
+  d.innerHTML = `<span class="badge s-list">Orden creada</span>
+    <div class="code" style="margin:10px 0">${esc(o.code)}</div>
+    <p style="margin:0 0 12px">${esc(o.name)} · ${esc(o.model)}. Enviale el código al cliente:</p>
+    <div class="row">
+      <button class="btn wa" data-act="waAcc" data-id="${esc(o.id)}">Abrir WhatsApp</button>
+      <button class="btn alt" data-act="copyAcc" data-id="${esc(o.id)}">Copiar mensaje</button>
+      <button class="btn alt" data-act="closeAcc" data-id="${esc(o.id)}">Ver activas</button>
+    </div>`;
+  $("panel").prepend(d); setSub(true); window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* =====================================================================
+   INICIO
+   ===================================================================== */
+$("shopName").textContent = CONFIG.SHOP_NAME;
+document.title = CONFIG.SHOP_NAME + " · Seguimiento";
+const TECH = new URLSearchParams(location.search).get("modo")==="tecnico";
+$("viewClient").classList.toggle("hidden", TECH);
+$("viewTech").classList.toggle("hidden", !TECH);
+if(TECH){
+  document.title = CONFIG.SHOP_NAME + " · Panel técnico";
+  $("modeFoot").innerHTML = CONFIG.BACKEND==="local"
+    ? `Modo demo: los datos se guardan solo en este navegador. <button id="btnReset">Reiniciar demo</button>`
+    : `Conectado a ${esc(CONFIG.BACKEND)}`;
+  if(CONFIG.BACKEND==="local") $("btnReset").onclick = ()=>{ if(confirm("¿Borrar los datos de prueba y volver a los de ejemplo?")){ LocalDB.reset(); if(unlocked) loadTech(); toast("Demo reiniciada"); } };
+} else {
+  $("modeFoot").remove();
+  $("btnShowForm").onclick = ()=>{ $("btnShowForm").classList.add("hidden"); $("formCard").classList.remove("hidden"); $("formCard").scrollIntoView({behavior:"smooth"}); };
+  // Enlace directo de seguimiento: ?c=TR-101 (QR o WhatsApp): estado primero, formulario colapsado
+  const c = new URLSearchParams(location.search).get("c");
+  if(c){
+    $("viewClient").prepend($("trackCard"));
+    $("formCard").classList.add("hidden"); $("btnShowForm").classList.remove("hidden");
+    $("tCode").value = c.toUpperCase(); $("trackForm").requestSubmit();
+  }
+}
+</script>
+</body>
+</html>

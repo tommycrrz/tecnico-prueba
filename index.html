@@ -12,7 +12,7 @@
     --disp:'Bebas Neue',Impact,'Arial Narrow',sans-serif;--shadow:0 12px 32px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.045)}
   *{box-sizing:border-box;margin:0;padding:0}
   html{-webkit-text-size-adjust:100%}
-  body{font-family:'Barlow',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16px;background:var(--bg);color:var(--text);line-height:1.45;min-height:100vh;padding:0 14px 56px}
+  body{font-family:'Barlow',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16px;background:var(--bg);color:var(--text);line-height:1.45;min-height:100vh;padding:0 14px 56px;overflow-x:hidden}
   body::before{content:"";position:fixed;inset:0 0 auto;height:420px;z-index:-1;pointer-events:none;
     background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='none' stroke='%23f5b700' stroke-opacity='.1' stroke-width='1.5'%3E%3Cpath d='M0 30h40l10 10h30M60 0v50l15 15h45M20 120V90l10-10h40M120 100H90l-10 10'/%3E%3Ccircle cx='80' cy='40' r='3'/%3E%3Ccircle cx='120' cy='65' r='3'/%3E%3Ccircle cx='70' cy='80' r='3'/%3E%3Ccircle cx='80' cy='110' r='3'/%3E%3C/svg%3E");
     -webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
@@ -121,7 +121,7 @@
   .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
   @media(max-width:540px){.grid-2{grid-template-columns:1fr}}
   .hidden{display:none !important}
-  .search-row{display:flex;gap:8px}.search-row input{margin-bottom:0;font-family:var(--disp);font-size:1.7rem;letter-spacing:.2em;text-align:center}.search-row .btn{width:auto}
+  .search-row{display:flex;gap:8px}.search-row input{flex:1;min-width:0;margin-bottom:0;font-family:var(--disp);font-size:1.7rem;letter-spacing:.2em;text-align:center}.search-row .btn{width:auto}
   .result{animation:rise .4s ease both}
   .res-code{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-bottom:14px}
   .res-code .lbl{font-size:.72rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
@@ -144,6 +144,51 @@
   @keyframes sp{to{transform:rotate(360deg)}}
   @keyframes pulse{50%{opacity:.35}}
   @keyframes flash{0%{box-shadow:0 0 0 0 rgba(245,183,0,.7)}100%{box-shadow:0 0 0 14px rgba(245,183,0,0)}}
+  /* ===== Optimización móvil ===== */
+  @media(max-width:899px){#clientView.buscando .hero{display:none}}
+  @media(max-width:600px){
+    body{padding:0 12px calc(40px + env(safe-area-inset-bottom,0px))}
+    header{padding:12px 0 12px;margin-bottom:14px;gap:8px}
+    header::after{width:56px}
+    .brand-wrap{gap:10px}
+    .logo{width:40px;height:40px;border-radius:10px;box-shadow:0 3px 0 #a97f00}.logo svg{width:22px;height:22px}
+    .brand{font-size:1.55rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .tagline{font-size:.6rem;letter-spacing:.14em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .badge-mode{font-size:.64rem;letter-spacing:.1em;padding:5px 9px}
+    .hero{margin-bottom:14px}
+    .hero h1{font-size:clamp(2.1rem,9.5vw,2.7rem);margin-bottom:6px}
+    .hero p{font-size:.95rem;margin-bottom:0}
+    .chips{display:none}
+    .tabs{margin-bottom:12px;padding:4px;gap:4px}
+    .tab-btn{min-height:46px;font-size:1.05rem;letter-spacing:.05em;gap:6px;padding:0 4px}
+    .tab-btn svg{width:1em;height:1em}
+    .card{padding:16px 14px 14px;margin-bottom:12px}
+    .card::before,.card::after{display:none}
+    h2{font-size:1.5rem}
+    p.sub{font-size:.9rem;margin-bottom:14px}
+    input,select,textarea{margin-bottom:14px;padding:12px}
+    textarea{min-height:88px}
+    .search-row{gap:6px}.search-row input{font-size:1.5rem;letter-spacing:.14em}.search-row .btn{padding:12px 16px}
+    .code-tag.lg{font-size:2.4rem;padding:7px 18px 5px 30px;clip-path:polygon(16px 0,100% 0,100% 100%,16px 100%,0 50%)}
+    .code-tag.lg::before{left:13px}
+    .code-tag.lg.none{font-size:1.2rem}
+    .status-big{padding:12px 14px}.status-big b{font-size:1.8rem}
+    .stats{gap:8px;margin-bottom:12px}.stat{padding:8px 12px}.stat b{font-size:2rem}
+    .head-row .btn{width:100%}
+    .order-box{padding:14px 12px;margin-bottom:12px}
+    .order-top{margin-bottom:10px;gap:8px}
+    .code-tag{font-size:1.5rem;padding:4px 12px 3px 24px}
+    .code-tag::before{left:11px}
+    .status-pill{font-size:.68rem;padding:4px 9px}
+    .meta{font-size:.92rem}
+    .grid-2{gap:12px;margin-top:12px}
+    .actions{gap:8px;margin-top:12px}
+    .actions .btn{flex:1 1 0;min-width:0;padding:9px 8px;font-size:.78rem;letter-spacing:.04em;line-height:1.15;text-align:center}
+    .actions .btn:first-child{flex-basis:100%}
+    .btn-del{margin-left:0}
+    .toast{width:calc(100% - 24px);text-align:center}
+  }
+  @media(max-width:360px){.tab-btn svg{display:none}.brand{font-size:1.35rem}}
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
 </style>
 </head>
@@ -674,6 +719,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const panelBuscar = document.getElementById("panelBuscar");
 
   function switchTab(mode) {
+    document.getElementById("clientView").classList.toggle("buscando", mode === "buscar");
     if (mode === "buscar") {
       tabBuscar.classList.add("active");
       tabNueva.classList.remove("active");

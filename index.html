@@ -135,7 +135,7 @@
 
       <div class="card hidden" id="panelBuscar">
         <h2>Consultar estado de tu orden</h2>
-        <p class="sub">Ingresá tu código de cuatro cifras (por ejemplo <strong>4829</strong>) para ver el avance en tiempo real.</p>
+        <p class="sub">Ingresá tu código numérico (por ejemplo <strong>4829</strong> o <strong>48291</strong>) para ver el avance en tiempo real.</p>
         <div class="search-row">
           <input id="inputCodigo" type="text" inputmode="numeric" autocomplete="off" placeholder="4829">
           <button class="btn" type="button" id="btnBuscar">Buscar</button>
@@ -312,6 +312,29 @@ function formatDate(ts) {
   return d.toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" });
 }
 
+// Formato de dinero: "$" + puntos de miles mientras se escribe ($25.000)
+function formatMoney(raw) {
+  const digits = String(raw ?? "").replace(/\D/g, "").replace(/^0+/, "");
+  return digits ? "$" + digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".") : "";
+}
+
+// Al mostrar un valor guardado: si es solo un monto lo formatea; si es texto libre antiguo lo deja igual.
+function budgetForInput(v) {
+  const t = String(v ?? "").trim();
+  return /^\$?\s*\d[\d.]*$/.test(t) ? formatMoney(t) : t;
+}
+
+document.addEventListener("input", (e) => {
+  const el = e.target;
+  if (!el.classList || !el.classList.contains("money")) return;
+  const digitsBefore = el.value.slice(0, el.selectionStart).replace(/\D/g, "").length;
+  el.value = formatMoney(el.value);
+  let i = 0, n = 0;
+  while (i < el.value.length && n < digitsBefore) { if (/\d/.test(el.value[i])) n++; i++; }
+  if (el.value) i = Math.max(i, 1);
+  el.setSelectionRange(i, i);
+});
+
 function toast(text) {
   const t = document.createElement("div");
   t.className = "toast";
@@ -320,11 +343,12 @@ function toast(text) {
   setTimeout(() => t.remove(), 2600);
 }
 
-// Código aleatorio de 4 cifras (1000-9999) que no esté en la lista recibida.
+// Código numérico aleatorio de 4 o 5 cifras (1000-99999), sin letras ni prefijo, que no esté en la lista recibida.
 function generateNextCode(existingOrders) {
   const used = new Set((existingOrders || []).map(o => String(o.code || "").trim().toUpperCase()));
   for (let i = 0; i < 300; i++) {
-    const c = String(Math.floor(1000 + Math.random() * 9000));
+    const min = Math.random() < 0.5 ? 1000 : 10000;
+    const c = String(Math.floor(min + Math.random() * 9 * min));
     if (!used.has(c)) return c;
   }
   return null;
@@ -429,7 +453,7 @@ function renderTechOrders() {
             </div>
             <div>
               <label>Presupuesto / Importe</label>
-              <input id="bud-${escapeHtml(o.id)}" type="text" value="${escapeHtml(o.budget || "")}" placeholder="Ej: $25.000" style="margin-bottom:0">
+              <input id="bud-${escapeHtml(o.id)}" class="money" type="text" inputmode="numeric" autocomplete="off" value="${escapeHtml(budgetForInput(o.budget))}" placeholder="Ej: $25.000" style="margin-bottom:0">
             </div>
           </div>
           <div style="margin-top:12px">

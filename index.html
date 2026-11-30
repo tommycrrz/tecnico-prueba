@@ -4,194 +4,96 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Seguimiento de Reparaciones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #0b0d12;
-    --card: #131722;
-    --card-2: #191f2e;
-    --text: #f3f5f8;
-    --muted: #9aa3b2;
-    --accent: #f5b700;
-    --accent-2: #ffcf40;
-    --border: rgba(255, 255, 255, 0.09);
-    --ok: #22c55e;
-    --warn: #f59e0b;
-    --err: #ef4444;
-    --info: #38bdf8;
-    --radius: 14px;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.45;
-    min-height: 100vh;
-    padding: 18px 14px 48px;
-  }
-  .wrap { max-width: 720px; margin: 0 auto; }
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 18px;
-    padding-bottom: 14px;
-    border-bottom: 1px solid var(--border);
-  }
-  .brand { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.2px; }
-  .brand span { color: var(--accent); }
-  .badge-mode {
-    font-size: 0.75rem;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: var(--card-2);
-    border: 1px solid var(--border);
-    color: var(--muted);
-  }
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 18px;
-    margin-bottom: 16px;
-  }
-  h1, h2, h3 { font-weight: 700; margin-bottom: 10px; }
-  h2 { font-size: 1.1rem; }
-  p.sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; }
-  .tabs {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    background: var(--card-2);
-    padding: 5px;
-    border-radius: 12px;
-    margin-bottom: 16px;
-  }
-  .tab-btn {
-    border: none;
-    background: transparent;
-    color: var(--muted);
-    padding: 10px;
-    border-radius: 9px;
-    font-weight: 600;
-    font-size: 0.9rem;
-    cursor: pointer;
-    transition: 0.15s;
-  }
-  .tab-btn.active {
-    background: var(--accent);
-    color: #0b0d12;
-  }
-  label {
-    display: block;
-    font-size: 0.82rem;
-    color: var(--muted);
-    margin-bottom: 5px;
-    font-weight: 600;
-  }
-  input, select, textarea {
-    width: 100%;
-    background: var(--card-2);
-    border: 1px solid var(--border);
-    color: var(--text);
-    border-radius: 10px;
-    padding: 11px 12px;
-    font-size: 0.95rem;
-    margin-bottom: 12px;
-    outline: none;
-  }
-  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-  textarea { min-height: 82px; resize: vertical; }
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    width: 100%;
-    border: none;
-    border-radius: 11px;
-    padding: 12px 16px;
-    font-size: 0.95rem;
-    font-weight: 700;
-    cursor: pointer;
-    background: var(--accent);
-    color: #0b0d12;
-    transition: 0.15s;
-  }
-  .btn:hover { background: var(--accent-2); }
-  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-  .btn-sm {
-    width: auto;
-    padding: 7px 12px;
-    font-size: 0.82rem;
-    border-radius: 8px;
-  }
-  .btn-ghost {
-    background: var(--card-2);
-    color: var(--text);
-    border: 1px solid var(--border);
-  }
-  .btn-ghost:hover { background: rgba(255,255,255,0.08); }
-  .btn-ok { background: var(--ok); color: #052e16; }
-  .btn-err { background: var(--err); color: #fff; }
-  .msg {
-    padding: 11px 13px;
-    border-radius: 10px;
-    font-size: 0.88rem;
-    margin-top: 10px;
-    display: none;
-  }
-  .msg.show { display: block; }
-  .msg.ok { background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(34, 197, 94, 0.4); color: #86efac; }
-  .msg.err { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; }
-  .status-pill {
-    display: inline-block;
-    font-size: 0.76rem;
-    font-weight: 700;
-    padding: 4px 10px;
-    border-radius: 999px;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-  }
-  .st-pendiente { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
-  .st-aceptado, .st-en_revision, .st-reparando { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
-  .st-listo { background: rgba(34, 197, 94, 0.18); color: #86efac; }
-  .st-entregado { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
-  .st-rechazado { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
-  .order-box {
-    background: var(--card-2);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px;
-    margin-bottom: 12px;
-  }
-  .order-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 8px;
-  }
-  .code-tag {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-weight: 700;
-    color: var(--accent);
-    font-size: 0.95rem;
-  }
-  .meta { font-size: 0.88rem; color: var(--muted); margin-bottom: 4px; }
-  .meta strong { color: var(--text); font-weight: 600; }
-  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  @media (max-width: 540px) { .grid-2 { grid-template-columns: 1fr; } }
-  .hidden { display: none !important; }
-  .search-row { display: flex; gap: 8px; }
-  .search-row input { margin-bottom: 0; }
-  .search-row .btn { width: auto; }
+  :root{--bg:#0a0a0a;--card:#141414;--card2:#1c1c1c;--text:#f5f5f5;--muted:#a3a3a3;--o:#ff6a00;--o2:#ff8533;--line:rgba(255,255,255,.1);--r:12px;
+    --disp:'Bebas Neue',Impact,'Arial Narrow',sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Barlow',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16px;background:var(--bg) radial-gradient(900px 320px at 50% -90px,rgba(255,106,0,.16),transparent) no-repeat;color:var(--text);line-height:1.45;min-height:100vh;padding:0 14px 56px;-webkit-text-size-adjust:100%}
+  .stripe{height:6px;margin:0 -14px 16px;background:repeating-linear-gradient(-45deg,var(--o) 0 12px,#0a0a0a 12px 24px)}
+  .wrap{max-width:1000px;margin:0 auto}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;margin-bottom:20px;border-bottom:1px solid var(--line)}
+  .brand{font-family:var(--disp);font-size:1.9rem;letter-spacing:.06em;line-height:1;text-transform:uppercase}
+  .brand span{color:var(--o)}
+  .badge-mode{font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:5px 12px;border-radius:999px;border:1px solid var(--o);color:var(--o)}
+  .hero h1{font-family:var(--disp);font-weight:400;font-size:clamp(2.6rem,11vw,4rem);line-height:.95;letter-spacing:.03em;text-transform:uppercase;margin-bottom:10px}
+  .hero h1 span{color:var(--o)}
+  .hero p{color:var(--muted);max-width:34ch;margin-bottom:20px}
+  #clientView{display:block}
+  @media(min-width:900px){#clientView{display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:start}.hero{position:sticky;top:24px;padding-top:24px}#listaOrdenes{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}#listaOrdenes .order-box{margin:0}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:16px;animation:rise .4s ease both}
+  h2{font-family:var(--disp);font-weight:400;font-size:1.6rem;letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px}
+  p.sub{color:var(--muted);font-size:.92rem;margin-bottom:16px}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border:1px solid var(--line);padding:5px;border-radius:var(--r);margin-bottom:16px}
+  .tab-btn{border:0;background:transparent;color:var(--muted);min-height:46px;border-radius:8px;font-family:var(--disp);font-size:1.25rem;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:background .2s,color .2s,transform .1s}
+  .tab-btn:active{transform:scale(.97)}
+  .tab-btn.active{background:var(--o);color:#0a0a0a}
+  label{display:block;font-size:.75rem;color:var(--muted);margin-bottom:6px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+  input,select,textarea{width:100%;min-height:48px;background:#0f0f0f;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:12px;font:inherit;font-size:16px;margin-bottom:14px;outline:none;transition:border-color .2s,box-shadow .2s}
+  input:focus,select:focus,textarea:focus{border-color:var(--o);box-shadow:0 0 0 3px rgba(255,106,0,.2)}
+  textarea{min-height:96px;resize:vertical}
+  select{appearance:none;-webkit-appearance:none;padding-right:36px;background:#0f0f0f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ff6a00' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border:0;border-radius:10px;padding:12px 18px;font:700 1rem 'Barlow',sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;background:var(--o);color:#0a0a0a;transition:background .2s,transform .1s,box-shadow .2s}
+  .btn:active{transform:scale(.97)}
+  @media(hover:hover){.btn:hover{background:var(--o2);box-shadow:0 6px 18px rgba(255,106,0,.28)}}
+  .btn:disabled{opacity:.6;cursor:not-allowed}
+  .btn-sm{width:auto;min-height:44px;padding:9px 14px;font-size:.85rem}
+  .btn-ghost{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+  @media(hover:hover){.btn-ghost:hover{background:#262626;box-shadow:none}}
+  .btn-ok{background:#22c55e;color:#04210f}
+  .btn-err{background:transparent;color:#f87171;border:1px solid rgba(239,68,68,.5)}
+  @media(hover:hover){.btn-ok:hover{background:#4ade80}.btn-err:hover{background:rgba(239,68,68,.15);box-shadow:none}}
+  .loading::before,.spin{content:"";display:inline-block;width:16px;height:16px;border:2px solid rgba(0,0,0,.25);border-top-color:currentColor;border-radius:50%;animation:sp .7s linear infinite}
+  .loader{display:flex;align-items:center;gap:12px;color:var(--muted)}
+  .loader .spin{border-color:rgba(255,255,255,.15);border-top-color:var(--o);width:22px;height:22px}
+  .msg{display:none;padding:12px 14px;border-radius:10px;font-size:.92rem;margin-top:12px}
+  .msg.show{display:block;animation:pop .3s ease}
+  .msg.ok{background:rgba(34,197,94,.13);border:1px solid rgba(34,197,94,.45);color:#86efac}
+  .msg.err{background:rgba(239,68,68,.13);border:1px solid rgba(239,68,68,.45);color:#fca5a5}
+  .st-pendiente{--st-rgb:250,204,21}.st-aceptado{--st-rgb:56,189,248}.st-en_revision{--st-rgb:167,139,250}.st-reparando{--st-rgb:255,106,0}.st-listo{--st-rgb:34,197,94}.st-entregado{--st-rgb:148,163,184}.st-rechazado{--st-rgb:239,68,68}
+  .status-pill{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:700;padding:4px 11px;border-radius:999px;text-transform:uppercase;letter-spacing:.07em;background:rgba(var(--st-rgb,255,106,0),.15);color:rgb(var(--st-rgb,255,106,0))}
+  .status-pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+  .order-box{background:var(--card);border:1px solid var(--line);border-left:4px solid rgb(var(--st-rgb,255,106,0));border-radius:var(--r);padding:14px;margin-bottom:12px;animation:rise .4s ease both;animation-delay:calc(var(--i,0)*50ms);transition:border-color .2s,transform .2s,opacity .2s}
+  .order-box.st-pendiente{background:linear-gradient(90deg,rgba(250,204,21,.08),transparent 45%),var(--card)}
+  .order-box.flash{animation:flash 1s ease;animation-delay:0s}
+  .order-box.busy{opacity:.55;pointer-events:none}
+  @media(hover:hover){.order-box:hover{border-color:rgba(255,255,255,.22);border-left-color:rgb(var(--st-rgb,255,106,0))}}
+  .order-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .code-tag{font-family:var(--disp);font-size:1.9rem;line-height:1;letter-spacing:.06em;color:var(--o)}
+  .code-tag small{font-family:'Barlow',sans-serif;font-size:.78rem;letter-spacing:.04em;color:var(--muted)}
+  .meta{font-size:.93rem;color:var(--muted);margin-bottom:4px;word-break:break-word}
+  .meta strong{color:var(--text);font-weight:600}
+  .meta.small{font-size:.78rem;margin-top:6px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  @media(max-width:540px){.grid-2{grid-template-columns:1fr}}
+  .hidden{display:none !important}
+  .search-row{display:flex;gap:8px}.search-row input{margin-bottom:0;font-family:var(--disp);font-size:1.5rem;letter-spacing:.14em}.search-row .btn{width:auto}
+  .result{animation:rise .4s ease both}
+  .status-big{margin:6px 0 12px;padding:14px;border-radius:10px;background:rgba(var(--st-rgb),.13);border-left:5px solid rgb(var(--st-rgb))}
+  .status-big b{display:block;font-family:var(--disp);font-weight:400;font-size:2.1rem;line-height:1;letter-spacing:.05em;text-transform:uppercase;color:rgb(var(--st-rgb))}
+  .status-big span{font-size:.92rem;color:var(--text)}
+  .res-code{font-family:var(--disp);font-size:1rem;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+  .res-code b{font-weight:400;font-size:2.4rem;color:var(--o);letter-spacing:.08em;margin-left:6px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+  @media(max-width:480px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}
+  .stat b{display:block;font-family:var(--disp);font-weight:400;font-size:2rem;line-height:1}
+  .stat span{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .stat.hot{border-color:var(--o)}.stat.hot b{color:var(--o)}
+  .head-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--o);color:#0a0a0a;font-weight:700;padding:12px 20px;border-radius:10px;z-index:20;max-width:92%;animation:pop .25s ease;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}}
+  @keyframes pop{from{opacity:0;transform:scale(.96)}}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  @keyframes flash{0%{box-shadow:0 0 0 0 rgba(255,106,0,.7)}100%{box-shadow:0 0 0 14px rgba(255,106,0,0)}}
+  @media(prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
 </style>
 </head>
 <body>
+<div class="stripe"></div>
 <div class="wrap">
   <header>
     <div class="brand" id="shopTitle">Servicio Técnico <span>•</span></div>
@@ -200,47 +102,53 @@
 
   <!-- VISTA CLIENTE -->
   <section id="clientView">
-    <div class="tabs">
-      <button class="tab-btn active" id="tabNueva" type="button">Nueva solicitud</button>
-      <button class="tab-btn" id="tabBuscar" type="button">Consultar estado</button>
+    <div class="hero">
+      <h1>Tu reparación, <span>paso a paso</span></h1>
+      <p>Dejá tu equipo en el taller y seguí el estado en tiempo real desde tu celular.</p>
     </div>
-
-    <div class="card" id="panelNueva">
-      <h2>Ingresar solicitud de reparación</h2>
-      <p class="sub">Completá tus datos y el detalle del equipo. Cuando el taller acepte la orden te asignarán un código de seguimiento.</p>
-      <form id="formSolicitud">
-        <label for="cliName">Tu nombre y apellido *</label>
-        <input id="cliName" type="text" required placeholder="Ej: Lucas Pérez">
-
-        <label for="cliPhone">Teléfono / WhatsApp *</label>
-        <input id="cliPhone" type="tel" required placeholder="Ej: 385 000 0000">
-
-        <label for="cliModel">Marca y modelo del equipo *</label>
-        <input id="cliModel" type="text" required placeholder="Ej: Samsung A54 / iPhone 13">
-
-        <label for="cliIssue">Falla o motivo de ingreso *</label>
-        <textarea id="cliIssue" required placeholder="Ej: No carga, pantalla rota, se apaga solo..."></textarea>
-
-        <button class="btn" type="submit" id="btnEnviar">Enviar solicitud</button>
-        <div class="msg" id="msgForm"></div>
-      </form>
-    </div>
-
-    <div class="card hidden" id="panelBuscar">
-      <h2>Consultar estado de tu orden</h2>
-      <p class="sub">Ingresá tu código (por ejemplo <strong>TR-101</strong>) para ver el avance en tiempo real.</p>
-      <div class="search-row">
-        <input id="inputCodigo" type="text" placeholder="Ej: TR-101">
-        <button class="btn" type="button" id="btnBuscar">Buscar</button>
+    <div class="client-main">
+      <div class="tabs">
+        <button class="tab-btn active" id="tabNueva" type="button">Nueva solicitud</button>
+        <button class="tab-btn" id="tabBuscar" type="button">Consultar estado</button>
       </div>
-      <div class="msg" id="msgBuscar"></div>
-      <div id="resultadoOrden" style="margin-top: 14px;"></div>
+
+      <div class="card" id="panelNueva">
+        <h2>Ingresar solicitud de reparación</h2>
+        <p class="sub">Completá tus datos y el detalle del equipo. Cuando el taller acepte la orden te asignarán un código de seguimiento.</p>
+        <form id="formSolicitud">
+          <label for="cliName">Tu nombre y apellido *</label>
+          <input id="cliName" type="text" required placeholder="Ej: Lucas Pérez" autocomplete="name">
+
+          <label for="cliPhone">Teléfono / WhatsApp *</label>
+          <input id="cliPhone" type="tel" required placeholder="Ej: 385 000 0000" autocomplete="tel">
+
+          <label for="cliModel">Marca y modelo del equipo *</label>
+          <input id="cliModel" type="text" required placeholder="Ej: Samsung A54 / iPhone 13">
+
+          <label for="cliIssue">Falla o motivo de ingreso *</label>
+          <textarea id="cliIssue" required placeholder="Ej: No carga, pantalla rota, se apaga solo..."></textarea>
+
+          <button class="btn" type="submit" id="btnEnviar">Enviar solicitud</button>
+          <div class="msg" id="msgForm"></div>
+        </form>
+      </div>
+
+      <div class="card hidden" id="panelBuscar">
+        <h2>Consultar estado de tu orden</h2>
+        <p class="sub">Ingresá tu código de cuatro cifras (por ejemplo <strong>4829</strong>) para ver el avance en tiempo real.</p>
+        <div class="search-row">
+          <input id="inputCodigo" type="text" inputmode="numeric" autocomplete="off" placeholder="4829">
+          <button class="btn" type="button" id="btnBuscar">Buscar</button>
+        </div>
+        <div class="msg" id="msgBuscar"></div>
+        <div id="resultadoOrden" style="margin-top:16px"></div>
+      </div>
     </div>
   </section>
 
   <!-- VISTA TÉCNICO -->
   <section id="techView" class="hidden">
-    <div class="card" id="techLoginCard">
+    <div class="card" id="techLoginCard" style="max-width:480px">
       <h2>Panel Técnico</h2>
       <p class="sub">Ingresá tu clave de acceso para gestionar solicitudes y reparaciones.</p>
       <form id="formPin">
@@ -252,17 +160,18 @@
     </div>
 
     <div id="techPanel" class="hidden">
+      <div class="stats" id="techStats"></div>
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div class="head-row">
           <div>
-            <h2 style="margin-bottom:2px;">Órdenes y solicitudes</h2>
-            <p class="sub" style="margin-bottom:0;">Aceptá nuevas solicitudes, actualizá estados y registrá presupuestos.</p>
+            <h2>Órdenes y solicitudes</h2>
+            <p class="sub" style="margin-bottom:0">Aceptá nuevas solicitudes, actualizá estados y registrá presupuestos.</p>
           </div>
           <button class="btn btn-sm btn-ghost" type="button" id="btnRefrescar">Actualizar lista</button>
         </div>
-        <div style="margin-top:12px;">
+        <div style="margin-top:14px">
           <label for="filtroEstado">Filtrar por estado</label>
-          <select id="filtroEstado" style="margin-bottom:0;">
+          <select id="filtroEstado" style="margin-bottom:0">
             <option value="TODAS">Todas</option>
             <option value="pendiente">Pendientes de aceptar</option>
             <option value="aceptado">Aceptadas</option>
@@ -284,7 +193,7 @@
 const CONFIG = {
   SHOP_NAME: "Taller Técnico",
   TECH_PIN: "4826",
-  CODE_PREFIX: "TR-",
+  CODE_PREFIX: "",
   BACKEND: "supabase",
   SUPABASE: {
     URL: "https://hsabqjnrxjtzbqumtbuf.supabase.co",
@@ -301,6 +210,16 @@ const ESTADOS_LABEL = {
   listo: "Listo para retirar",
   entregado: "Entregado",
   rechazado: "Rechazado"
+};
+
+const ESTADOS_HINT = {
+  pendiente: "El taller todavía no revisó tu solicitud.",
+  aceptado: "Tu equipo fue aceptado en el taller.",
+  en_revision: "Estamos revisando tu equipo.",
+  reparando: "Tu equipo está en reparación.",
+  listo: "¡Ya podés pasar a retirarlo!",
+  entregado: "Este equipo ya fue entregado.",
+  rechazado: "El taller no pudo tomar esta reparación."
 };
 
 const SupabaseDB = {
@@ -393,44 +312,60 @@ function formatDate(ts) {
   return d.toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" });
 }
 
+function toast(text) {
+  const t = document.createElement("div");
+  t.className = "toast";
+  t.textContent = text;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2600);
+}
+
+// Código aleatorio de 4 cifras (1000-9999) que no esté en la lista recibida.
 function generateNextCode(existingOrders) {
-  let maxNum = 100;
-  const prefix = CONFIG.CODE_PREFIX.toUpperCase();
-  for (const item of existingOrders || []) {
-    if (item.code && item.code.toUpperCase().startsWith(prefix)) {
-      const numPart = parseInt(item.code.toUpperCase().replace(prefix, ""), 10);
-      if (!Number.isNaN(numPart) && numPart > maxNum) {
-        maxNum = numPart;
-      }
-    }
+  const used = new Set((existingOrders || []).map(o => String(o.code || "").trim().toUpperCase()));
+  for (let i = 0; i < 300; i++) {
+    const c = String(Math.floor(1000 + Math.random() * 9000));
+    if (!used.has(c)) return c;
   }
-  return `${prefix}${maxNum + 1}`;
+  return null;
+}
+
+// Verifica contra la lista fresca y contra Supabase (getByCode) antes de asignar.
+async function generateUniqueCode() {
+  const known = (await SupabaseDB.list()).slice();
+  for (let i = 0; i < 20; i++) {
+    const c = generateNextCode(known);
+    if (!c) break;
+    const dup = await SupabaseDB.getByCode(c);
+    if (!dup) return c;
+    known.push({ code: c });
+  }
+  throw new Error("No se pudo generar un código libre. Intentá de nuevo.");
 }
 
 function renderClientOrderCard(o) {
   const st = o.status || "pendiente";
   const label = ESTADOS_LABEL[st] || st;
   return `
-    <div class="order-box">
-      <div class="order-top">
-        <span class="code-tag">${escapeHtml(o.code || "PENDIENTE DE ASIGNACIÓN")}</span>
-        <span class="status-pill st-${escapeHtml(st)}">${escapeHtml(label)}</span>
-      </div>
+    <div class="result st-${escapeHtml(st)}">
+      <div class="res-code">Orden ${o.code ? `<b>${escapeHtml(o.code)}</b>` : `<b style="font-size:1.4rem">en asignación</b>`}</div>
+      <div class="status-big"><b>${escapeHtml(label)}</b><span>${escapeHtml(ESTADOS_HINT[st] || "")}</span></div>
       <div class="meta"><strong>Cliente:</strong> ${escapeHtml(o.name)}</div>
       <div class="meta"><strong>Equipo:</strong> ${escapeHtml(o.model)}</div>
       <div class="meta"><strong>Falla reportada:</strong> ${escapeHtml(o.issue)}</div>
       ${o.budget ? `<div class="meta"><strong>Presupuesto / Saldo:</strong> ${escapeHtml(o.budget)}</div>` : ""}
       ${o.note ? `<div class="meta"><strong>Nota del taller:</strong> ${escapeHtml(o.note)}</div>` : ""}
-      <div class="meta" style="font-size:0.78rem; margin-top:6px;">Ingresado: ${escapeHtml(formatDate(o.created))}</div>
+      <div class="meta small">Ingresado: ${escapeHtml(formatDate(o.created))}</div>
     </div>
   `;
 }
 
 let cachedOrders = [];
+let flashId = null;
 
 async function loadTechOrders() {
   const container = document.getElementById("listaOrdenes");
-  container.innerHTML = `<div class="card"><p class="sub" style="margin:0;">Cargando órdenes...</p></div>`;
+  container.innerHTML = `<div class="card loader"><span class="spin"></span>Cargando órdenes...</div>`;
   try {
     cachedOrders = await SupabaseDB.list();
     renderTechOrders();
@@ -439,7 +374,16 @@ async function loadTechOrders() {
   }
 }
 
+function renderTechStats() {
+  const c = s => cachedOrders.filter(o => (o.status || "pendiente") === s).length;
+  const proc = c("aceptado") + c("en_revision") + c("reparando");
+  const tile = (n, l, hot) => `<div class="stat${hot ? " hot" : ""}"><b>${n}</b><span>${l}</span></div>`;
+  document.getElementById("techStats").innerHTML =
+    tile(c("pendiente"), "Pendientes", c("pendiente") > 0) + tile(proc, "En proceso") + tile(c("listo"), "Para retirar") + tile(c("entregado"), "Entregadas");
+}
+
 function renderTechOrders() {
+  renderTechStats();
   const filtro = document.getElementById("filtroEstado").value;
   const container = document.getElementById("listaOrdenes");
   const list = filtro === "TODAS"
@@ -451,22 +395,22 @@ function renderTechOrders() {
     return;
   }
 
-  container.innerHTML = list.map(o => {
+  container.innerHTML = list.map((o, idx) => {
     const st = o.status || "pendiente";
     const label = ESTADOS_LABEL[st] || st;
     const isPending = st === "pendiente";
     const shareUrl = o.code ? `${window.location.origin}${window.location.pathname}?c=${encodeURIComponent(o.code)}` : "";
 
     return `
-      <div class="order-box" data-id="${escapeHtml(o.id)}">
+      <div class="order-box st-${escapeHtml(st)}${o.id === flashId ? " flash" : ""}" data-id="${escapeHtml(o.id)}" style="--i:${Math.min(idx, 10)}">
         <div class="order-top">
-          <span class="code-tag">${escapeHtml(o.code || "SIN CÓDIGO (PENDIENTE)")} • #${escapeHtml(o.ref || "")}</span>
+          <span class="code-tag">${escapeHtml(o.code || "SIN CÓDIGO")} <small>#${escapeHtml(o.ref || "")}</small></span>
           <span class="status-pill st-${escapeHtml(st)}">${escapeHtml(label)}</span>
         </div>
         <div class="meta"><strong>Cliente:</strong> ${escapeHtml(o.name)} • <strong>Tel:</strong> ${escapeHtml(o.phone || "-")}</div>
         <div class="meta"><strong>Equipo:</strong> ${escapeHtml(o.model)}</div>
         <div class="meta"><strong>Falla:</strong> ${escapeHtml(o.issue)}</div>
-        <div class="meta" style="font-size:0.78rem;">Fecha: ${escapeHtml(formatDate(o.created))}</div>
+        <div class="meta small">Fecha: ${escapeHtml(formatDate(o.created))}</div>
 
         ${isPending ? `
           <div class="actions">
@@ -474,10 +418,10 @@ function renderTechOrders() {
             <button class="btn btn-sm btn-err" type="button" onclick="rejectOrder('${escapeHtml(o.id)}')">Rechazar</button>
           </div>
         ` : `
-          <div class="grid-2" style="margin-top:10px;">
+          <div class="grid-2">
             <div>
               <label>Estado</label>
-              <select id="st-${escapeHtml(o.id)}">
+              <select id="st-${escapeHtml(o.id)}" style="margin-bottom:0">
                 ${Object.entries(ESTADOS_LABEL).map(([k, v]) => `
                   <option value="${k}" ${st === k ? "selected" : ""}>${v}</option>
                 `).join("")}
@@ -485,12 +429,12 @@ function renderTechOrders() {
             </div>
             <div>
               <label>Presupuesto / Importe</label>
-              <input id="bud-${escapeHtml(o.id)}" type="text" value="${escapeHtml(o.budget || "")}" placeholder="Ej: $25.000">
+              <input id="bud-${escapeHtml(o.id)}" type="text" value="${escapeHtml(o.budget || "")}" placeholder="Ej: $25.000" style="margin-bottom:0">
             </div>
           </div>
-          <div>
+          <div style="margin-top:12px">
             <label>Nota visible para el cliente</label>
-            <input id="note-${escapeHtml(o.id)}" type="text" value="${escapeHtml(o.note || "")}" placeholder="Ej: Módulo pedido, llega el jueves">
+            <input id="note-${escapeHtml(o.id)}" type="text" value="${escapeHtml(o.note || "")}" placeholder="Ej: Módulo pedido, llega el jueves" style="margin-bottom:0">
           </div>
           <div class="actions">
             <button class="btn btn-sm" type="button" onclick="saveOrderChanges('${escapeHtml(o.id)}')">Guardar cambios</button>
@@ -500,23 +444,36 @@ function renderTechOrders() {
       </div>
     `;
   }).join("");
+  flashId = null;
+}
+
+function setBusy(id, on) {
+  const el = document.querySelector(`.order-box[data-id="${id}"]`);
+  if (el) el.classList.toggle("busy", on);
 }
 
 window.acceptOrder = async function(id) {
-  const code = generateNextCode(cachedOrders);
+  setBusy(id, true);
   try {
+    const code = await generateUniqueCode();
     await SupabaseDB.update(id, { status: "aceptado", code });
+    flashId = id;
     await loadTechOrders();
+    toast(`Orden aceptada · Código ${code}`);
   } catch (err) {
+    setBusy(id, false);
     alert("Error al aceptar orden: " + err.message);
   }
 };
 
 window.rejectOrder = async function(id) {
+  setBusy(id, true);
   try {
     await SupabaseDB.update(id, { status: "rechazado" });
     await loadTechOrders();
+    toast("Solicitud rechazada");
   } catch (err) {
+    setBusy(id, false);
     alert("Error al rechazar orden: " + err.message);
   }
 };
@@ -525,10 +482,14 @@ window.saveOrderChanges = async function(id) {
   const status = document.getElementById(`st-${id}`).value;
   const budget = document.getElementById(`bud-${id}`).value.trim();
   const note = document.getElementById(`note-${id}`).value.trim();
+  setBusy(id, true);
   try {
     await SupabaseDB.update(id, { status, budget, note });
+    flashId = id;
     await loadTechOrders();
+    toast("Cambios guardados");
   } catch (err) {
+    setBusy(id, false);
     alert("Error al guardar cambios: " + err.message);
   }
 };
@@ -556,6 +517,9 @@ async function searchCode(codeValue) {
     return;
   }
 
+  const btn = document.getElementById("btnBuscar");
+  btn.disabled = true;
+  btn.classList.add("loading");
   try {
     const order = await SupabaseDB.getByCode(clean);
     if (!order) {
@@ -565,6 +529,9 @@ async function searchCode(codeValue) {
     outEl.innerHTML = renderClientOrderCard(order);
   } catch (err) {
     showMsg(msgEl, "No se pudo consultar el estado. Revisá tu conexión.", "err");
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove("loading");
   }
 }
 
@@ -642,16 +609,18 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     btn.disabled = true;
+    btn.classList.add("loading");
     btn.textContent = "Enviando...";
     try {
       await SupabaseDB.create(orderPayload);
       e.target.reset();
-      showMsg(msgEl, `Solicitud enviada (Ref #${refCode}). Cuando el taller la acepte te darán tu código de seguimiento.`, "ok");
+      showMsg(msgEl, `✓ Solicitud enviada (Ref #${refCode}). Quedó pendiente de revisión por el técnico. Cuando el taller la acepte te darán tu código de seguimiento.`, "ok");
     } catch (err) {
       console.error(err);
       showMsg(msgEl, "No se pudo enviar. Revisá tu conexión e intentá de nuevo.", "err");
     } finally {
       btn.disabled = false;
+      btn.classList.remove("loading");
       btn.textContent = "Enviar solicitud";
     }
   });

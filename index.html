@@ -43,6 +43,8 @@
   .btn-ghost{background:var(--card2);color:var(--text);border:1px solid var(--line)}
   @media(hover:hover){.btn-ghost:hover{background:#262626;box-shadow:none}}
   .btn-ok{background:#22c55e;color:#04210f}
+  .btn-del{margin-left:auto;background:transparent;color:var(--muted);border:1px solid var(--line)}
+  @media(hover:hover){.btn-del:hover{color:#f87171;border-color:rgba(239,68,68,.6);background:rgba(239,68,68,.1);box-shadow:none}}
   .btn-err{background:transparent;color:#f87171;border:1px solid rgba(239,68,68,.5)}
   @media(hover:hover){.btn-ok:hover{background:#4ade80}.btn-err:hover{background:rgba(239,68,68,.15);box-shadow:none}}
   .loading::before,.spin{content:"";display:inline-block;width:16px;height:16px;border:2px solid rgba(0,0,0,.25);border-top-color:currentColor;border-radius:50%;animation:sp .7s linear infinite}
@@ -284,6 +286,19 @@ const SupabaseDB = {
     }
     const rows = await res.json();
     return rows && rows.length ? rows[0] : patch;
+  },
+  async delete(id) {
+    const res = await fetch(`${this.baseUrl()}?id=eq.${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      headers: this.headers()
+    });
+    if (!res.ok) {
+      const txt = await res.text();
+      throw new Error(`HTTP ${res.status}: ${txt}`);
+    }
+    const rows = await res.json();
+    if (!rows || !rows.length) throw new Error("Supabase no eliminó la orden (revisá la política de DELETE).");
+    return rows[0];
   }
 };
 
@@ -440,6 +455,7 @@ function renderTechOrders() {
           <div class="actions">
             <button class="btn btn-sm btn-ok" type="button" onclick="acceptOrder('${escapeHtml(o.id)}')">Aceptar y generar código</button>
             <button class="btn btn-sm btn-err" type="button" onclick="rejectOrder('${escapeHtml(o.id)}')">Rechazar</button>
+            <button class="btn btn-sm btn-del" type="button" onclick="deleteOrder('${escapeHtml(o.id)}')">Eliminar</button>
           </div>
         ` : `
           <div class="grid-2">
@@ -463,6 +479,7 @@ function renderTechOrders() {
           <div class="actions">
             <button class="btn btn-sm" type="button" onclick="saveOrderChanges('${escapeHtml(o.id)}')">Guardar cambios</button>
             ${shareUrl ? `<button class="btn btn-sm btn-ghost" type="button" onclick="copyLink('${escapeHtml(shareUrl)}', this)">Copiar link cliente</button>` : ""}
+            <button class="btn btn-sm btn-del" type="button" onclick="deleteOrder('${escapeHtml(o.id)}')">Eliminar</button>
           </div>
         `}
       </div>
@@ -515,6 +532,21 @@ window.saveOrderChanges = async function(id) {
   } catch (err) {
     setBusy(id, false);
     alert("Error al guardar cambios: " + err.message);
+  }
+};
+
+window.deleteOrder = async function(id) {
+  const o = cachedOrders.find(x => x.id === id) || {};
+  const quien = `${o.code || "#" + (o.ref || "")} · ${o.name || ""} · ${o.model || ""}`;
+  if (!confirm(`¿Eliminar definitivamente la orden ${quien}?\n\nEsta acción no se puede deshacer.`)) return;
+  setBusy(id, true);
+  try {
+    await SupabaseDB.delete(id);
+    await loadTechOrders();
+    toast("Orden eliminada");
+  } catch (err) {
+    setBusy(id, false);
+    alert("Error al eliminar orden: " + err.message);
   }
 };
 

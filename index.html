@@ -162,14 +162,14 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid v
    ===================================================================== */
 const CONFIG = {
   SHOP_NAME: "Taller TecnoRepar",   // Nombre que se ve arriba y en los mensajes
-  TECH_PIN: "1234",                 // Clave del técnico (CAMBIARLA). Ojo: protege la pantalla, no los datos.
+  TECH_PIN: "4826",                 // Clave del técnico (CAMBIARLA). Ojo: protege la pantalla, no los datos.
   WHATSAPP_COUNTRY: "54",           // Prefijo de país para armar enlaces wa.me (54 = Argentina)
   PUBLIC_URL: "",                   // Dejalo vacío para usar la URL actual; o poné la URL final publicada
 
   /* Backend: "local" (demo en este navegador) | "supabase" | "firestore" */
-  BACKEND: "local",
+  BACKEND: "supabase",
 
-  SUPABASE: { URL: "", ANON_KEY: "", TABLE: "ordenes" },
+  SUPABASE: { URL: "https://hsabqjnrxjtzbqumtbuf.supabase.co", ANON_KEY: "sb_publishable_Dt3Jj1mNPmW-k_TegyhNjQ_55vX8qQg", TABLE: "ordenes" },
   /* SQL sugerido para Supabase:
      create table ordenes (id text primary key, ref text, code text, name text, model text,
        issue text, phone text, status text, note text, budget text, created bigint);
@@ -202,7 +202,7 @@ const LocalDB = {
 };
 
 const SupabaseDB = {
-  _h(){ return { apikey:CONFIG.SUPABASE.ANON_KEY, Authorization:"Bearer "+CONFIG.SUPABASE.ANON_KEY, "Content-Type":"application/json" }; },
+  _h(){ const k=CONFIG.SUPABASE.ANON_KEY; const h={ apikey:k, "Content-Type":"application/json" }; if(k.startsWith("eyJ")) h.Authorization="Bearer "+k; return h; },
   _u(q=""){ return `${CONFIG.SUPABASE.URL}/rest/v1/${CONFIG.SUPABASE.TABLE}${q}`; },
   async list(){ const r = await fetch(this._u("?select=*&order=created.desc"), {headers:this._h()}); if(!r.ok) throw new Error("Supabase "+r.status); return r.json(); },
   async find(q){ const r = await fetch(this._u(`?select=*&or=(code.eq.${encodeURIComponent(q)},ref.eq.${encodeURIComponent(q)})&limit=1`), {headers:this._h()}); if(!r.ok) throw new Error("Supabase "+r.status); return (await r.json())[0]||null; },
